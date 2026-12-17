@@ -4,6 +4,10 @@
 @section('subtitle', 'Kelola informasi umum platform SapaTamu.')
 
 @section('content')
+@if($errors->any())
+    <div class="mb-4 px-4 py-3 rounded-lg bg-red-50 text-red-700 text-sm max-w-3xl">{{ $errors->first() }}</div>
+@endif
+
 <form method="POST" action="{{ route('admin.settings.update') }}" class="bg-white rounded-2xl border border-neutral-200 p-6 shadow-sm space-y-6 max-w-3xl">
     @csrf
     @method('PUT')
@@ -55,6 +59,14 @@
             <input type="text" name="whatsapp_number" value="{{ old('whatsapp_number', $settings['whatsapp_number']) }}"
                 class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm">
         </div>
+    </div>
+
+    <div>
+        <label class="block text-sm font-medium mb-1.5">Harga Undangan (Rp)</label>
+        <input type="number" name="invitation_price" min="0" step="1000" required
+            value="{{ old('invitation_price', $settings['invitation_price']) }}"
+            class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm">
+        <p class="text-xs text-neutral-500 mt-1">Harga flat sekali bayar untuk checkout customer. Isi 0 jika gratis.</p>
     </div>
 
     <div>

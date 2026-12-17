@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PaymentMethodController;
 use App\Http\Controllers\Admin\SiteSettingController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Customer\CheckoutController;
 use App\Http\Controllers\Customer\DashboardController as CustomerDashboard;
 use App\Http\Controllers\Customer\InvitationController;
 use App\Http\Controllers\Customer\InvitationCoupleController;
@@ -18,7 +19,6 @@ use App\Http\Controllers\Customer\InvitationEventController;
 use App\Http\Controllers\Customer\InvitationStoryController;
 use App\Http\Controllers\Customer\InvitationGalleryController;
 use App\Http\Controllers\Customer\InvitationMusicController;
-use App\Http\Controllers\Customer\SubscriptionController;
 use App\Http\Controllers\Customer\GiftAccountController;
 use App\Http\Controllers\Customer\InvitationSettingController;
 use App\Http\Controllers\Customer\GuestController;
@@ -59,8 +59,9 @@ Route::middleware(['auth', 'role:super_admin'])
         Route::get('/customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
         Route::patch('/customers/{customer}/toggle', [CustomerController::class, 'toggleActive'])->name('customers.toggle');
 
-        // Packages
-        Route::resource('packages', PackageController::class)->except(['show']);
+        // Harga Undangan (pengganti paket)
+        Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
+        Route::put('/packages', [PackageController::class, 'updatePrice'])->name('packages.update-price');
 
         // Template Categories
         Route::resource('template-categories', TemplateCategoryController::class)->except(['show', 'create', 'edit']);
@@ -92,6 +93,12 @@ Route::middleware(['auth', 'role:customer'])
     ->group(function () {
         Route::get('/dashboard', [CustomerDashboard::class, 'index'])->name('dashboard');
 
+        // Checkout
+        Route::get('checkout', [CheckoutController::class, 'index'])->name('checkout.index');
+        Route::post('checkout', [CheckoutController::class, 'store'])->name('checkout.store');
+        Route::get('checkout/payment/{payment}', [CheckoutController::class, 'show'])->name('checkout.show');
+        Route::post('checkout/payment/{payment}/proof', [CheckoutController::class, 'uploadProof'])->name('checkout.proof');
+
         // Invitations
         Route::resource('invitations', InvitationController::class)->except(['show']);
         Route::post('invitations/{invitation}/publish', [InvitationController::class, 'publish'])->name('invitations.publish');
@@ -116,13 +123,6 @@ Route::middleware(['auth', 'role:customer'])
         Route::get('invitations/{invitation}/galleries', [InvitationGalleryController::class, 'index'])->name('invitations.galleries.index');
         Route::post('invitations/{invitation}/galleries', [InvitationGalleryController::class, 'store'])->name('invitations.galleries.store');
         Route::delete('invitations/{invitation}/galleries/{gallery}', [InvitationGalleryController::class, 'destroy'])->name('invitations.galleries.destroy');
-
-        // Subscriptions & Payments
-        Route::get('subscriptions', [SubscriptionController::class, 'index'])->name('subscriptions.index');
-        Route::get('subscriptions/checkout/{package}', [SubscriptionController::class, 'checkout'])->name('subscriptions.checkout');
-        Route::post('subscriptions/checkout/{package}', [SubscriptionController::class, 'storeCheckout'])->name('subscriptions.store-checkout');
-        Route::get('payments/{payment}', [SubscriptionController::class, 'showPayment'])->name('subscriptions.show-payment');
-        Route::post('payments/{payment}/proof', [SubscriptionController::class, 'uploadProof'])->name('subscriptions.upload-proof');
 
         // Invitation Music (4E)
         Route::get('invitations/{invitation}/music', [InvitationMusicController::class, 'edit'])->name('invitations.music.edit');

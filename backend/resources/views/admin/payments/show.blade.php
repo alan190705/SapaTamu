@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', 'Detail Pembayaran')
 @section('subtitle', 'Verifikasi atau tolak pembayaran manual.')
@@ -29,9 +29,13 @@
                 <p class="text-xs text-neutral-500">{{ $payment->user->email ?? '-' }}</p>
             </div>
             <div>
-                <p class="text-neutral-500">Paket</p>
-                <p class="font-medium">{{ $payment->package->name ?? '-' }}</p>
-                <p class="text-xs text-neutral-500">{{ $payment->package->duration_days ?? '-' }} hari</p>
+                <p class="text-neutral-500">Undangan / Item</p>
+                <p class="font-medium">{{ $payment->invitation->title ?? $payment->package->name ?? 'Undangan Digital' }}</p>
+                @if($payment->invitation)
+                    <p class="text-xs text-neutral-500">/{{ $payment->invitation->slug }}</p>
+                @elseif($payment->package)
+                    <p class="text-xs text-neutral-500">{{ $payment->package->duration_days ?? '-' }} hari</p>
+                @endif
             </div>
             <div>
                 <p class="text-neutral-500">Metode Pembayaran</p>
@@ -39,7 +43,7 @@
             </div>
             <div>
                 <p class="text-neutral-500">Reference</p>
-                <p class="font-medium">{{ $payment->reference ?? '-' }}</p>
+                <p class="font-medium font-mono">{{ $payment->reference ?? '-' }}</p>
             </div>
             <div>
                 <p class="text-neutral-500">Dibuat</p>
@@ -52,14 +56,19 @@
         </div>
 
         @if($payment->proof_path)
+            @php
+                $isPdf = str_ends_with(strtolower($payment->proof_path), '.pdf');
+            @endphp
             <div class="pt-4 border-t border-neutral-100">
                 <p class="text-sm text-neutral-500 mb-2">Bukti Pembayaran</p>
-                <a href="{{ asset('storage/'.$payment->proof_path) }}" target="_blank" class="text-sm text-blue-600 hover:underline">
+                <a href="{{ asset('storage/'.$payment->proof_path) }}" target="_blank" rel="noopener" class="text-sm text-blue-600 hover:underline">
                     Lihat bukti pembayaran
                 </a>
-                <div class="mt-3">
-                    <img src="{{ asset('storage/'.$payment->proof_path) }}" alt="Bukti pembayaran" class="max-h-80 rounded-lg border border-neutral-200">
-                </div>
+                @unless($isPdf)
+                    <div class="mt-3">
+                        <img src="{{ asset('storage/'.$payment->proof_path) }}" alt="Bukti pembayaran" class="max-h-80 rounded-lg border border-neutral-200">
+                    </div>
+                @endunless
             </div>
         @endif
 
@@ -80,7 +89,7 @@
                 @method('PATCH')
                 <button type="submit"
                     style="background-color:#059669;color:#ffffff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;">
-                    âœ… Verifikasi &amp; Aktifkan Subscription
+                    Verifikasi Pembayaran
                 </button>
             </form>
 
@@ -93,7 +102,7 @@
                         class="flex-1 px-3 py-2 rounded-lg border border-neutral-300 text-sm">
                     <button type="submit"
                         style="background-color:#dc2626;color:#ffffff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:600;border:none;cursor:pointer;">
-                        âŒ Tolak
+                        Tolak Pembayaran
                     </button>
                 </div>
             </form>

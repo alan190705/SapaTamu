@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class Payment extends Model
 {
     protected $fillable = [
-        'user_id', 'subscription_id', 'package_id', 'payment_method_id',
+        'user_id', 'invitation_id', 'subscription_id', 'package_id', 'payment_method_id',
         'amount', 'status', 'reference', 'proof_path', 'gateway_payload',
         'paid_at', 'verified_at', 'verified_by', 'notes',
     ];
@@ -22,6 +22,11 @@ class Payment extends Model
     public function user()
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function invitation()
+    {
+        return $this->belongsTo(Invitation::class);
     }
 
     public function package()

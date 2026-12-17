@@ -19,6 +19,7 @@ class SiteSettingSeeder extends Seeder
             'instagram_url' => '',
             'whatsapp_number' => '',
             'footer_text' => '© SapaTamu. All rights reserved.',
+            'invitation_price' => '99000',
         ];
 
         foreach ($defaults as $key => $value) {

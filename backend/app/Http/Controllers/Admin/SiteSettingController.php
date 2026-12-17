@@ -22,6 +22,7 @@ class SiteSettingController extends Controller
             'instagram_url' => SiteSetting::get('instagram_url', ''),
             'whatsapp_number' => SiteSetting::get('whatsapp_number', ''),
             'footer_text' => SiteSetting::get('footer_text', ''),
+            'invitation_price' => SiteSetting::get('invitation_price', '99000'),
         ];
 
         return view('admin.settings.index', compact('settings'));
@@ -39,6 +40,7 @@ class SiteSettingController extends Controller
             'instagram_url' => ['nullable', 'url', 'max:255'],
             'whatsapp_number' => ['nullable', 'string', 'max:50'],
             'footer_text' => ['nullable', 'string', 'max:255'],
+            'invitation_price' => ['required', 'integer', 'min:0'],
         ]);
 
         foreach ($data as $key => $value) {

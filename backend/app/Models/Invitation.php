@@ -89,8 +89,23 @@ class Invitation extends Model
         return $this->hasMany(GuestVisit::class);
     }
 
-        public function domains()
+    public function domains()
     {
         return $this->hasMany(InvitationDomain::class);
+    }
+
+    public function payments()
+    {
+        return $this->hasMany(Payment::class);
+    }
+
+    public function latestPayment()
+    {
+        return $this->hasOne(Payment::class)->latestOfMany();
+    }
+
+    public function isPaid(): bool
+    {
+        return $this->payments()->where('status', 'verified')->exists();
     }
 }

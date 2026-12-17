@@ -3,55 +3,90 @@
 @section('title', 'Masuk – '.config('app.name'))
 
 @section('body')
-<div class="min-h-screen grid md:grid-cols-2 bg-neutral-50">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+    .au { --green: #1D242B; --gold: #9B6B38; --paper: #F6F3EC; --line: #E6E0D4; --muted: #68645C;
+          font-family: 'Plus Jakarta Sans', system-ui, sans-serif; background: var(--paper); color: #1D242B; -webkit-font-smoothing: antialiased; }
+    .au .serif { font-family: 'Cormorant Garamond', Georgia, serif; }
+    .au .field { width: 100%; padding: .8rem .95rem; font-size: .95rem; background: #fff; border: 1px solid var(--line); border-radius: .6rem; transition: border-color .2s, box-shadow .2s; }
+    .au .field:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
+    .au .btn { display: inline-flex; width: 100%; align-items: center; justify-content: center; padding: .9rem 1.5rem; border-radius: 999px; background: var(--green); color: #fff; font-size: .95rem; font-weight: 500; transition: opacity .2s; }
+    .au .btn:hover { opacity: .9; }
+    .au a:focus-visible, .au button:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+    .au .arch { border-radius: 999px 999px 0 0; }
+</style>
+
+<div class="au min-h-screen grid md:grid-cols-2">
     {{-- Panel kiri --}}
-    <div class="hidden md:flex flex-col justify-between bg-neutral-900 text-white p-12">
-        <a href="{{ route('landing') }}" class="flex items-center gap-2">
-            <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white text-neutral-900 text-sm font-bold">S</span>
-            <span class="text-lg font-semibold">{{ config('app.name') }}</span>
+    <div class="relative hidden md:flex flex-col justify-between overflow-hidden bg-[var(--green)] text-white p-12">
+        <img src="{{ asset('images/hero-wedding.jpg') }}" alt="" class="absolute inset-0 h-full w-full object-cover opacity-25">
+        <div class="absolute inset-0" style="background: linear-gradient(160deg, rgba(29,36,43,0.92) 0%, rgba(29,36,43,0.75) 100%);"></div>
+        <div class="absolute -bottom-24 -right-16 h-[26rem] w-72 border border-[var(--gold)]/40 arch" aria-hidden="true"></div>
+        <div class="absolute -bottom-24 -right-8 h-[26rem] w-72 border border-[var(--gold)]/20 arch" aria-hidden="true"></div>
+
+        <a href="{{ route('landing') }}" class="relative flex items-center gap-2.5">
+            <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--gold)] text-[var(--green)] serif text-xl font-semibold">S</span>
+            <span class="serif text-2xl font-semibold">{{ config('app.name') }}</span>
         </a>
-        <div>
-            <h2 class="text-3xl font-semibold leading-tight">Selamat datang kembali.</h2>
-            <p class="mt-4 text-neutral-300 text-sm max-w-sm">Masuk untuk mengelola undangan pernikahan digital Anda.</p>
+
+        <div class="relative">
+            <h2 class="serif text-5xl font-medium leading-[1.05]">Selamat datang <em class="text-[var(--gold)]">kembali.</em></h2>
+            <p class="mt-5 max-w-sm text-white/70 leading-relaxed">Masuk untuk mengelola undangan pernikahan digital Anda.</p>
         </div>
-        <p class="text-xs text-neutral-400">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
+
+        <p class="relative text-xs text-white/50">&copy; {{ date('Y') }} {{ config('app.name') }}</p>
     </div>
 
     {{-- Panel kanan --}}
-    <div class="flex items-center justify-center p-6">
-        <div class="w-full max-w-md bg-white rounded-2xl border border-neutral-200 p-8 shadow-sm">
-            <div class="md:hidden mb-6">
-                <a href="{{ route('landing') }}" class="text-lg font-semibold">{{ config('app.name') }}</a>
-            </div>
-            <h1 class="text-2xl font-semibold">Masuk</h1>
-            <p class="text-sm text-neutral-500 mt-1">Masuk ke akun Anda.</p>
+    <div class="flex items-center justify-center px-6 py-12">
+        <div class="w-full max-w-sm">
+            <a href="{{ route('landing') }}" class="md:hidden mb-10 flex items-center gap-2.5">
+                <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-[var(--green)] text-[var(--gold)] serif text-xl font-semibold">S</span>
+                <span class="serif text-2xl font-semibold text-[var(--green)]">{{ config('app.name') }}</span>
+            </a>
+
+            <h1 class="serif text-5xl font-medium text-[var(--green)]">Masuk</h1>
+            <p class="mt-2 text-[var(--muted)]">Masuk ke akun Anda.</p>
 
             @if($errors->any())
-                <div class="mt-5 px-4 py-3 rounded-lg bg-red-50 text-red-700 text-sm">{{ $errors->first() }}</div>
+                <div role="alert" class="mt-6 rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first() }}</div>
             @endif
 
-            <form method="POST" action="{{ route('login') }}" class="mt-6 space-y-4">
+            <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-5">
                 @csrf
                 <div>
-                    <label class="block text-sm font-medium mb-1.5">Email</label>
-                    <input type="email" name="email" value="{{ old('email') }}" required autofocus
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900/20 focus:border-neutral-900">
+                    <label for="email" class="mb-1.5 block text-sm font-medium">Email</label>
+                    <input id="email" type="email" name="email" value="{{ old('email') }}" required autofocus autocomplete="email" class="field">
                 </div>
                 <div>
-                    <label class="block text-sm font-medium mb-1.5">Password</label>
-                    <input type="password" name="password" required
-                        class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm focus:outline-none focus:ring-2 focus:ring-neutral-900/20 focus:border-neutral-900">
+                    <label for="password" class="mb-1.5 block text-sm font-medium">Password</label>
+                    <div class="relative">
+                        <input id="password" type="password" name="password" required autocomplete="current-password" class="field pr-24">
+                        <button type="button" data-toggle-password="password" class="absolute inset-y-0 right-3 text-xs text-[var(--muted)] hover:text-[var(--green)]">Lihat</button>
+                    </div>
                 </div>
-                <button class="w-full py-2.5 rounded-lg bg-neutral-900 text-white text-sm font-medium hover:bg-neutral-800 transition">
-                    Masuk
-                </button>
+
+                <button class="btn mt-2">Masuk</button>
             </form>
 
-            <p class="text-sm text-neutral-500 mt-6 text-center">
+            <p class="mt-8 text-center text-sm text-[var(--muted)]">
                 Belum punya akun?
-                <a href="{{ route('register') }}" class="text-neutral-900 font-medium hover:underline">Daftar</a>
+                <a href="{{ route('register') }}" class="font-medium text-[var(--green)] underline underline-offset-4 decoration-[var(--gold)]">Daftar</a>
             </p>
         </div>
     </div>
 </div>
+
+<script>
+    document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const input = document.getElementById(btn.dataset.togglePassword);
+            const show = input.type === 'password';
+            input.type = show ? 'text' : 'password';
+            btn.textContent = show ? 'Sembunyikan' : 'Lihat';
+        });
+    });
+</script>
 @endsection

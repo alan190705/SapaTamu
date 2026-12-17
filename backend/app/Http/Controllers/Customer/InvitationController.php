@@ -4,36 +4,40 @@ namespace App\Http\Controllers\Customer;
 
 use App\Http\Controllers\Controller;
 use App\Models\Invitation;
+use App\Models\PaymentMethod;
 use App\Models\Template;
-use App\Services\SubscriptionService;
-use Illuminate\Http\Request;
+use App\Services\PaymentService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class InvitationController extends Controller
 {
-    public function __construct(private SubscriptionService $subscriptions) {}
+    public function __construct(private PaymentService $payments) {}
 
     public function index(): View
     {
         $invitations = auth()->user()
             ->invitations()
-            ->with('template')
+            ->with(['template', 'payments'])
             ->latest()
             ->paginate(10);
 
+        $price = $this->payments->getInvitationPrice();
+
         return view('customer.invitations.index', [
             'invitations' => $invitations,
-            'canPublish' => $this->subscriptions->canPublishInvitation(auth()->user()),
-            'hasActiveSubscription' => $this->subscriptions->hasActiveSubscription(auth()->user()),
+            'price' => $price,
         ]);
     }
 
     public function create(): View
     {
         $templates = Template::where('is_active', true)->orderBy('name')->get();
-        return view('customer.invitations.create', compact('templates'));
+        $price = $this->payments->getInvitationPrice();
+
+        return view('customer.invitations.create', compact('templates', 'price'));
     }
 
     public function store(Request $request): RedirectResponse
@@ -45,19 +49,33 @@ class InvitationController extends Controller
         ]);
 
         $slug = $data['slug'] ?: Str::slug($data['title']);
-        if (Invitation::withTrashed()->where('slug', $slug)->exists() && !$request->filled('slug')) {
+        if (Invitation::withTrashed()->where('slug', $slug)->exists() && ! $request->filled('slug')) {
             $slug .= '-'.time();
         }
 
-        auth()->user()->invitations()->create([
+        $user = auth()->user();
+
+        $invitation = $user->invitations()->create([
             'title' => $data['title'],
             'slug' => $slug,
             'template_id' => $data['template_id'] ?? null,
             'status' => 'draft',
         ]);
 
-        return redirect()->route('customer.invitations.index')
-            ->with('success', 'Undangan berhasil dibuat sebagai draft.');
+        $price = $this->payments->getInvitationPrice();
+
+        if ($price === 0) {
+            $method = PaymentMethod::where('type', 'manual')->where('is_active', true)->first();
+            if ($method) {
+                $this->payments->createCheckout($user, $method, $invitation);
+            }
+
+            return redirect()->route('customer.invitations.index')
+                ->with('success', 'Undangan berhasil dibuat sebagai draft dan siap dipublikasikan.');
+        }
+
+        return redirect()->route('customer.checkout.index', ['invitation' => $invitation->id])
+            ->with('success', 'Undangan berhasil disimpan sebagai draft. Silakan selesaikan pembayaran untuk undangan ini.');
     }
 
     public function edit(Invitation $invitation): View
@@ -65,6 +83,7 @@ class InvitationController extends Controller
         abort_if($invitation->user_id !== auth()->id(), 403);
 
         $templates = Template::where('is_active', true)->orderBy('name')->get();
+
         return view('customer.invitations.edit', compact('invitation', 'templates'));
     }
 
@@ -98,10 +117,16 @@ class InvitationController extends Controller
     {
         abort_if($invitation->user_id !== auth()->id(), 403);
 
-        $user = auth()->user();
+        $price = $this->payments->getInvitationPrice();
 
-        if (!$this->subscriptions->canPublishInvitation($user)) {
-            return back()->with('warning', 'Anda belum bisa mempublikasikan undangan. Pastikan subscription aktif dan belum mencapai batas paket.');
+        if ($price > 0 && ! $this->payments->isInvitationPaid($invitation)) {
+            if ($pending = $this->payments->getPendingPaymentForInvitation($invitation)) {
+                return redirect()->route('customer.checkout.show', $pending)
+                    ->with('warning', 'Pembayaran untuk undangan ini masih menunggu verifikasi admin.');
+            }
+
+            return redirect()->route('customer.checkout.index', ['invitation' => $invitation->id])
+                ->with('warning', 'Silakan selesaikan pembayaran untuk undangan ini sebelum mempublikasikan.');
         }
 
         $invitation->update([
@@ -112,7 +137,7 @@ class InvitationController extends Controller
         return back()->with('success', 'Undangan berhasil dipublikasikan.');
     }
 
-        public function preview(Invitation $invitation): \Illuminate\View\View
+    public function preview(Invitation $invitation): View
     {
         abort_if($invitation->user_id !== auth()->id(), 403);
 

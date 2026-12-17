@@ -1,4 +1,4 @@
-﻿@extends('layouts.dashboard')
+@extends('layouts.dashboard')
 
 @section('title', 'Manajemen Pembayaran')
 @section('subtitle', 'Verifikasi pembayaran manual dan pantau status transaksi.')
@@ -34,7 +34,7 @@
             <thead class="bg-neutral-50 text-neutral-500 text-xs uppercase">
                 <tr>
                     <th class="px-6 py-3">Customer</th>
-                    <th class="px-6 py-3">Paket</th>
+                    <th class="px-6 py-3">Undangan / Paket</th>
                     <th class="px-6 py-3">Metode</th>
                     <th class="px-6 py-3">Jumlah</th>
                     <th class="px-6 py-3">Status</th>
@@ -48,7 +48,7 @@
                             <p class="font-medium text-neutral-900">{{ $payment->user->name ?? '-' }}</p>
                             <p class="text-xs text-neutral-500">{{ $payment->user->email ?? '-' }}</p>
                         </td>
-                        <td class="px-6 py-4">{{ $payment->package->name ?? '-' }}</td>
+                        <td class="px-6 py-4">{{ $payment->invitation->title ?? $payment->package->name ?? '-' }}</td>
                         <td class="px-6 py-4">{{ $payment->method->name ?? '-' }}</td>
                         <td class="px-6 py-4 font-medium">Rp {{ number_format($payment->amount, 0, ',', '.') }}</td>
                         <td class="px-6 py-4">

@@ -39,7 +39,16 @@
         </div>
         <div>
             <label class="block text-sm font-medium mb-1.5">View Path (Blade)</label>
-            <input type="text" name="view_path" value="{{ old('view_path') }}" placeholder="templates.classic" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm">
+            <input type="text" name="view_path" list="template-view-paths" value="{{ old('view_path') }}" placeholder="templates.emerald-garden" class="w-full px-3.5 py-2.5 rounded-lg border border-neutral-300 text-sm">
+            <datalist id="template-view-paths">
+                <option value="templates.emerald-garden">
+                <option value="templates.rose-blush">
+                <option value="templates.midnight-gold">
+                <option value="templates.rustic-olive">
+                <option value="templates.pure-minimal">
+                <option value="templates.royal-burgundy">
+                <option value="templates.default">
+            </datalist>
         </div>
     </div>
 

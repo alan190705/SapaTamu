@@ -4,24 +4,19 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Payment;
-use App\Models\Package;
 use App\Services\ActivityLogService;
-use App\Services\SubscriptionService;
-use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 class PaymentController extends Controller
 {
-    public function __construct(
-        private SubscriptionService $subscriptions,
-        private ActivityLogService $activityLog
-    ) {}
+    public function __construct(private ActivityLogService $activityLog) {}
 
     public function index(Request $request): View
     {
-        $query = Payment::with(['user', 'package', 'method'])->latest();
+        $query = Payment::with(['user', 'invitation', 'package', 'method'])->latest();
 
         if ($request->filled('status')) {
             $query->where('status', $request->input('status'));
@@ -37,7 +32,8 @@ class PaymentController extends Controller
 
     public function show(Payment $payment): View
     {
-        $payment->load(['user', 'package', 'method', 'subscription', 'verifier']);
+        $payment->load(['user', 'invitation', 'package', 'method', 'verifier']);
+
         return view('admin.payments.show', compact('payment'));
     }
 
@@ -54,24 +50,13 @@ class PaymentController extends Controller
                 'verified_by' => auth()->id(),
             ]);
 
-            $package = Package::find($payment->package_id);
-            if ($package) {
-                $subscription = $this->subscriptions->activateForPackage(
-                    $payment->user,
-                    $package,
-                    'manual'
-                );
-
-                $payment->update(['subscription_id' => $subscription->id]);
-            }
-
             $this->activityLog->log('payment.verified', $payment, [
                 'amount' => $payment->amount,
             ]);
         });
 
         return redirect()->route('admin.payments.index')
-            ->with('success', 'Pembayaran diverifikasi dan subscription customer aktif.');
+            ->with('success', 'Pembayaran berhasil diverifikasi.');
     }
 
     public function reject(Request $request, Payment $payment): RedirectResponse
